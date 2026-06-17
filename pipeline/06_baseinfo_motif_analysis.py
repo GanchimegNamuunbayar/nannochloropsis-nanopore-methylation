@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 import os
 import subprocess
 import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+from config import (
+    BED_DIR,
+    REF_GENOME,
+    SAMPLE_GENE_BED_DIR,
+    VIS_MOTIF_DIR,
+)
 
 
 def setup_data():
@@ -50,7 +58,7 @@ def load_bed_files(samples, lpat_genes, contigs):
         "Nmod", "Ncanonical", "Nother_mod", "Ndelete", "Nfail", "Ndiff", "Nnocall"
     ]
 
-    bed_dir = "sample_gene_bed"
+    bed_dir = SAMPLE_GENE_BED_DIR
     sample_data = {}
 
     # Loop through each sample and gene, read .bed files
@@ -83,8 +91,8 @@ def generate_sense_base_info(samples, lpat_genes):
 # def generate_sense_base_info(samples, lpat_genes, dgat_genes):
     """Generate sense base information using bedtools getfasta"""
 
-    reference_genome = "ref/Nanoce_C018.fna"
-    bed_dir = "sample_gene_bed"
+    reference_genome = REF_GENOME
+    bed_dir = SAMPLE_GENE_BED_DIR
 
     print("Generating sense base information...")
 
@@ -128,7 +136,7 @@ def combine_base_information(samples, lpat_genes): #, dgat_genes):
         "Nmod", "Ncanonical", "Nother_mod", "Ndelete", "Nfail", "Ndiff", "Nnocall", "sense_base"
     ]
 
-    bed_dir = "sample_gene_bed"
+    bed_dir = SAMPLE_GENE_BED_DIR
     baseinfo_data = {}
 
     print("Combining base information...")
@@ -225,8 +233,8 @@ def create_methylation_landscape_plots(motif_data, samples, lpat_genes, contigs)
     """Create methylation landscape plots per motif"""
 
     motifs = ["CpG", "CHG", "CHH"]
-    output_dir = "visualization_motif_analysis/methylation_landscape"
-    os.makedirs(output_dir, exist_ok=True)
+    output_dir = VIS_MOTIF_DIR / "methylation_landscape"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     print("Creating methylation landscape plots...")
 
@@ -274,13 +282,13 @@ def generate_whole_genome_base_info():
         "Nanoce_2145_bta1l_sorted.bed"
     ]
 
-    reference_genome = "ref/Nanoce_C018.fna"
+    reference_genome = REF_GENOME
 
     print("Generating whole genome base information...")
 
     for bed_file in whole_genome_bed_files:
-        input_bed = f"sample/bed/{bed_file}"
-        output_bed = f"sample/bed/sensebase_{bed_file}"
+        input_bed = BED_DIR / bed_file
+        output_bed = BED_DIR / f"sensebase_{bed_file}"
 
         if os.path.exists(input_bed):
             try:
@@ -315,7 +323,7 @@ def load_whole_genome_base_info():
     print("Loading whole genome base information...")
 
     for sample in samples_wholegenome:
-        sensebase_bed_path = f"sample/bed/sensebase_{sample}_sorted.bed"
+        sensebase_bed_path = BED_DIR / f"sensebase_{sample}_sorted.bed"
 
         if os.path.exists(sensebase_bed_path):
             df = pd.read_csv(sensebase_bed_path, sep='\t', header=None, names=BED_sensebase_colnames)
@@ -415,8 +423,8 @@ def process_CN_analysis(wholegenome_data):
         dimer_data[sample] = dimer_info
 
     # Create visualizations
-    output_dir = "visualization_motif_analysis/CN_analysis"
-    os.makedirs(output_dir, exist_ok=True)
+    output_dir = VIS_MOTIF_DIR / "CN_analysis"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     for sample in samples_wholegenome:
         plt.figure(figsize=(7,4))
@@ -540,8 +548,8 @@ def process_CNN_analysis(wholegenome_data):
         trimer_data[sample] = trimer_info
 
     # Create visualizations
-    output_dir = "visualization_motif_analysis/CNN_analysis"
-    os.makedirs(output_dir, exist_ok=True)
+    output_dir = VIS_MOTIF_DIR / "CNN_analysis"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     for sample in samples_wholegenome:
         plt.figure(figsize=(7,4))

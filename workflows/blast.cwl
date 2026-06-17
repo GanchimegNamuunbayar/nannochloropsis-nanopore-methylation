@@ -89,7 +89,7 @@ steps:
       blastfiles: makeblastdb/blastfiles
       blastdir:
         source: ref_genome
-        valueFrom: blast/blastdb/$(self.nameroot)
+        valueFrom: data/blast/blastdb/$(self.nameroot)
     out:
       [blastdb]
 
@@ -111,7 +111,7 @@ steps:
           type: Directory
           inputBinding:
             prefix: -db
-            valueFrom: blast/blastdb/$(inputs.ref_genome.nameroot)/$(inputs.ref_genome.nameroot)
+            valueFrom: data/blast/blastdb/$(inputs.ref_genome.nameroot)/$(inputs.ref_genome.nameroot)
         query:
           type: File
           inputBinding:

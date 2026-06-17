@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 import os
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+from config import SAMPLE_GENE_BED_DIR, VIS_METHYLATION_DIR
 
 
 def load_bed_files():
@@ -42,8 +45,7 @@ def load_bed_files():
     #     "DGATh": "JBEBFO010000008.1"
     # }
 
-    # Define sample gene BED file directory
-    bed_dir = "sample_gene_bed"
+      bed_dir = SAMPLE_GENE_BED_DIR
 
     # Dictionary to store all data
     sample_data = {}
@@ -54,7 +56,7 @@ def load_bed_files():
         dgat_dict = {}
 
         for gene in lpat_genes: # + dgat_genes:
-            bed_path = os.path.join(bed_dir, f"{sample}_{gene}.bed")
+            bed_path = bed_dir / f"{sample}_{gene}.bed"
             if os.path.exists(bed_path):
                 bed_df = pd.read_csv(bed_path, sep="\t", header=None, names=BED_colnames)
 
@@ -78,9 +80,8 @@ def load_bed_files():
 def create_methylation_plots(sample_data, samples, lpat_genes, contigs):# dgat_genes,
     """Create methylation landscape plots for all samples and genes"""
 
-    # Create output directory for visualizations
-    output_dir = "visualization_methylation_landscape"
-    os.makedirs(output_dir, exist_ok=True)
+    output_dir = VIS_METHYLATION_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     for sample in samples:
         for gene in lpat_genes: # + dgat_genes:
@@ -123,7 +124,7 @@ def create_methylation_plots(sample_data, samples, lpat_genes, contigs):# dgat_g
             g._legend.set(title='Depth')
 
             # Save plot as image
-            output_path = os.path.join(output_dir, f"{sample}_{gene}.png")
+            output_path = output_dir / f"{sample}_{gene}.png"
             plt.savefig(output_path, bbox_inches='tight')
             plt.close()  # Close the figure to free memory
 
